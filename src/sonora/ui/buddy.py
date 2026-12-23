@@ -22,7 +22,6 @@ def build_buddy(is_playing: bool = False) -> ft.Control:
                         horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                         spacing=2,
                     ),
-                    alignment=ft.Alignment.CENTER,
                     bgcolor=theme.BUDDY_SURFACE,
                     border_radius=20,
                     padding=22,
@@ -34,7 +33,7 @@ def build_buddy(is_playing: bool = False) -> ft.Control:
             spacing=12,
         ),
         bgcolor=theme.PANEL,
-        border=ft.Border.all(1, theme.BORDER),
+        border=ft.Border.all(width=1, color=theme.BORDER),
         border_radius=22,
         padding=20,
     )
