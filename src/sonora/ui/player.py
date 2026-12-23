@@ -21,13 +21,15 @@ def build_player(
 ) -> ft.Control:
     """Build the player card. Playback logic stays outside this component."""
     track = state.current_track
-    progress = state.position_seconds / track.duration_seconds
 
     artwork = ft.Container(
-        content=ft.Icon(ft.Icons.MUSIC_NOTE, size=34, color=theme.TEXT),
+        content=ft.Row(
+            controls=[ft.Icon(ft.Icons.MUSIC_NOTE, size=34, color=theme.TEXT)],
+            alignment=ft.MainAxisAlignment.CENTER,
+            vertical_alignment=ft.CrossAxisAlignment.CENTER,
+        ),
         width=88,
         height=88,
-        alignment=ft.Alignment.CENTER,
         bgcolor=theme.ARTWORK,
         border_radius=14,
     )
@@ -53,13 +55,13 @@ def build_player(
 
     transport = ft.Row(
         controls=[
-            ft.IconButton(icon=ft.Icons.SKIP_PREVIOUS_ROUNDED, on_click=on_previous),
+            ft.IconButton(icon=ft.Icons.SKIP_PREVIOUS, on_click=on_previous),
             ft.IconButton(
-                icon=ft.Icons.PAUSE_ROUNDED if state.is_playing else ft.Icons.PLAY_ARROW_ROUNDED,
+                icon=ft.Icons.PAUSE if state.is_playing else ft.Icons.PLAY_ARROW,
                 icon_size=30,
                 on_click=on_toggle,
             ),
-            ft.IconButton(icon=ft.Icons.SKIP_NEXT_ROUNDED, on_click=on_next),
+            ft.IconButton(icon=ft.Icons.SKIP_NEXT, on_click=on_next),
         ],
         alignment=ft.MainAxisAlignment.CENTER,
         spacing=18,
@@ -67,7 +69,7 @@ def build_player(
 
     volume_control = ft.Row(
         controls=[
-            ft.Icon(ft.Icons.VOLUME_DOWN_ROUNDED, color=theme.MUTED, size=16),
+            ft.Icon(ft.Icons.VOLUME_DOWN, color=theme.MUTED, size=16),
             ft.Slider(
                 min=0,
                 max=1,
@@ -76,7 +78,7 @@ def build_player(
                 width=110,
                 active_color=theme.ACCENT,
             ),
-            ft.Icon(ft.Icons.VOLUME_UP_ROUNDED, color=theme.MUTED, size=16),
+            ft.Icon(ft.Icons.VOLUME_UP, color=theme.MUTED, size=16),
         ],
         alignment=ft.MainAxisAlignment.CENTER,
         spacing=4,
@@ -105,7 +107,7 @@ def build_player(
             spacing=14,
         ),
         bgcolor=theme.PANEL,
-        border=ft.Border.all(1, theme.BORDER),
+        border=ft.Border.all(width=1, color=theme.BORDER),
         border_radius=22,
         padding=22,
     )
