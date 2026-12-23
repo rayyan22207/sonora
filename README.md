@@ -1,60 +1,57 @@
-# Sonora v0.1
+# Sonora
 
-A Flet desktop companion prototype with a hybrid ASCII / image-scene direction.
+A little world on your desktop.
 
-## Included in v0.1
-- Dark desktop UI with a scene preview and companion/player panel.
-- Built-in ASCII scenes (romantic night, raccoon vs duck, terminal rain).
-- Local image loading and image-to-ASCII conversion.
-- Adjustable output width and character ramp.
-- Simple animated built-in ASCII scene preview.
-- Renderer separated from the Flet UI.
+Sonora is a desktop buddy built around a compact, polished mini music player.
+The first milestone focuses on the desktop experience and local demo playback.
+Spotify integration is intentionally postponed.
 
-## Requirements
-- Windows 10/11 (64-bit recommended)
-- Python 3.12 or 3.13
-- `uv`
+## Current foundation
 
-## Run
+- Flet desktop application shell.
+- Reusable mini-player and buddy UI components.
+- Local demo queue and in-memory playback state.
+- Shared design tokens.
+- Product and technical roadmap in [docs/BLUEPRINT.md](docs/BLUEPRINT.md).
+
+## Run locally
+
+Requirements: Python 3.12 or 3.13 and uv.
 
 ```powershell
-cd sonora
 uv sync
 uv run flet run main.py
 ```
 
-If you prefer pip:
+## Current limitations
 
-```powershell
-python -m venv .venv
-.venv\Scripts\activate
-pip install -e .
-flet run main.py
-```
+The player is a UI prototype. Play/pause, track navigation, seeking and volume
+change local application state only. No audio is streamed and no Spotify
+connection or credentials are used.
 
-## Notes
-- v0.1 does not connect to Spotify yet.
-- The image converter processes images locally.
-- The scene preview is currently rendered as monospace text. The later sprite renderer will support pixel-art characters and richer animation.
-- The floating always-on-top companion is planned for the next milestone. This first build keeps the scene embedded in the main window so the renderer can be tested reliably.
-
-## Project structure
+## Project layout
 
 ```text
 sonora/
-├── main.py
-├── pyproject.toml
-├── README.md
+├── assets/
+│   ├── artwork/
+│   ├── fonts/
+│   └── icons/
+├── docs/
+│   └── BLUEPRINT.md
 ├── src/
 │   └── sonora/
-│       ├── __init__.py
-│       ├── renderer/
-│       │   ├── __init__.py
-│       │   ├── ascii_renderer.py
-│       │   └── scenes.py
+│       ├── renderer/       # retained for a later visual-scene milestone
+│       ├── services/
+│       │   └── player.py
 │       └── ui/
-│           ├── __init__.py
-│           └── app.py
-└── tests/
-    └── test_ascii_renderer.py
+│           ├── app.py
+│           ├── buddy.py
+│           ├── player.py
+│           └── theme.py
+├── tests/
+├── main.py
+└── pyproject.toml
 ```
+
+See the blueprint for the planned milestones and architecture boundaries.
