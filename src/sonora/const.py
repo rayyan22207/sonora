@@ -1,0 +1,50 @@
+
+# SONORA — Global configuration
+
+# Window dimensions
+WINDOW_WIDTH = 620
+WINDOW_HEIGHT = 280
+
+# Main layout dimensions
+HEADER_HEIGHT = 26
+PLAYER_HEIGHT = 250
+
+SIDEBAR_WIDTH = 48
+MAIN_PANEL_WIDTH = 372
+ARTWORK_PANEL_WIDTH = 200
+
+# Artwork
+ARTWORK_SIZE = 180
+
+# Spacing
+OUTER_PADDING = 10
+PANEL_PADDING = 14
+CONTROL_SPACING = 12
+
+# Typography
+TITLE_SIZE = 25
+ARTIST_SIZE = 12
+LABEL_SIZE = 9
+
+# Colours — Brutalist default
+BACKGROUND = "#111111"
+SURFACE = "#F2F0E8"
+SURFACE_DARK = "#202020"
+
+TEXT = "#111111"
+TEXT_LIGHT = "#F2F0E8"
+MUTED = "#77766F"
+
+ACCENT = "#D9FF35"
+DANGER = "#FF553D"
+
+BORDER = "#111111"
+BORDER_WIDTH = 2
+
+# Window behaviour
+ALWAYS_ON_TOP = True
+RESIZABLE = False
+FRAMELESS = True
+
+# Assets
+DEFAULT_ARTWORK = "assets/artwork/cover.jpg"

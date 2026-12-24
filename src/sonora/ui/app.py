@@ -1,108 +1,96 @@
-"""Sonora desktop buddy application shell."""
-
-from __future__ import annotations
 
 import flet as ft
 
-from sonora.services.player import DemoPlayer
-from sonora.ui.buddy import build_buddy
+from sonora import const
 from sonora.ui.player import build_player
-from sonora.ui import theme
 
 
-def main(page: ft.Page) -> None:
-    player = DemoPlayer()
+DEMO_TRACKS = [
+    {
+        "artist": "Portishead",
+        "title": "Undenied",
+        "album": "Portishead / 1997",
+    },
+    {
+        "artist": "Radiohead",
+        "title": "House of Cards",
+        "album": "In Rainbows / 2007",
+    },
+    {
+        "artist": "Massive Attack",
+        "title": "Teardrop",
+        "album": "Mezzanine / 1998",
+    },
+]
 
+
+def main(page: ft.Page):
     page.title = "Sonora"
-    page.theme_mode = ft.ThemeMode.DARK
-    page.bgcolor = theme.BACKGROUND
-    page.padding = 24
-    page.window.width = 760
-    page.window.height = 540
-    page.window.min_width = 620
-    page.window.min_height = 460
 
-    def render() -> None:
-        state = player.state
+    page.padding = 0
+    page.spacing = 0
+    page.bgcolor = ft.Colors.TRANSPARENT
 
-        def previous_track(_):
-            player.previous_track()
-            render()
+    page.window.width = const.WINDOW_WIDTH
+    page.window.height = const.WINDOW_HEIGHT
+    page.window.resizable = const.RESIZABLE
+    page.window.frameless = const.FRAMELESS
+    page.window.bgcolor = ft.Colors.TRANSPARENT
+    page.window.always_on_top = const.ALWAYS_ON_TOP
 
-        def toggle_playback(_):
-            player.toggle_playback()
-            render()
+    state = {
+        "track_index": 0,
+        "is_playing": True,
+        "progress": 38.0,
+    }
 
-        def next_track(_):
-            player.next_track()
-            render()
-
-        def seek(event):
-            player.seek(event.control.value)
-            render()
-
-        def change_volume(event):
-            player.set_volume(event.control.value)
-
-        player_card = build_player(
-            state=state,
-            on_previous=previous_track,
-            on_toggle=toggle_playback,
-            on_next=next_track,
-            on_seek=seek,
-            on_volume=change_volume,
-        )
-        buddy_card = build_buddy(is_playing=state.is_playing)
+    def render():
+        track = DEMO_TRACKS[state["track_index"]]
 
         page.controls.clear()
+
         page.add(
-            ft.Column(
-                controls=[
-                    ft.Row(
-                        controls=[
-                            ft.Column(
-                                controls=[
-                                    ft.Text(
-                                        "SONORA",
-                                        size=22,
-                                        weight=ft.FontWeight.BOLD,
-                                        color=theme.TEXT,
-                                    ),
-                                    ft.Text(
-                                        "A little world on your desktop.",
-                                        size=11,
-                                        color=theme.MUTED,
-                                    ),
-                                ],
-                                spacing=2,
-                            ),
-                            ft.Container(expand=True),
-                            ft.Text("DEMO MODE", size=9, color=theme.ACCENT),
-                        ],
-                    ),
-                    ft.Row(
-                        controls=[
-                            ft.Container(content=player_card, expand=7),
-                            ft.Container(content=buddy_card, expand=4),
-                        ],
-                        spacing=16,
-                        vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                        expand=True,
-                    ),
-                    ft.Text(
-                        "LOCAL PREVIEW  •  NO MUSIC PROVIDER CONNECTED",
-                        size=9,
-                        color=theme.MUTED,
-                    ),
-                ],
-                spacing=18,
-                expand=True,
+            build_player(
+                track=track,
+                is_playing=state["is_playing"],
+                progress=state["progress"],
+                on_play_toggle=toggle_playback,
+                on_previous=previous_track,
+                on_next=next_track,
+                on_seek=seek,
             )
         )
+
         page.update()
+
+    def toggle_playback(e):
+        state["is_playing"] = not state["is_playing"]
+        render()
+
+    def next_track(e):
+        state["track_index"] = (
+            state["track_index"] + 1
+        ) % len(DEMO_TRACKS)
+
+        state["progress"] = 0
+        render()
+
+    def previous_track(e):
+        state["track_index"] = (
+            state["track_index"] - 1
+        ) % len(DEMO_TRACKS)
+
+        state["progress"] = 0
+        render()
+
+    def seek(e):
+        state["progress"] = float(e.control.value)
 
     render()
 
 
 if __name__ == "__main__":
-    ft.run(main)
+    ft.run(
+        main,
+        view=ft.AppView.FLET_APP,
+    )

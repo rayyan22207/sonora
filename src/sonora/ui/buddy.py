@@ -22,7 +22,7 @@ def build_buddy(is_playing: bool = False) -> ft.Control:
                         horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                         spacing=2,
                     ),
-                    bgcolor=theme.BUDDY_SURFACE,
+                    bgcolor=theme.ACCENT,
                     border_radius=20,
                     padding=22,
                 ),
