@@ -1,36 +1,34 @@
+"""Sonora desktop application."""
+
+from __future__ import annotations
+
+import asyncio
 
 import flet as ft
 
 from sonora import const
+from sonora.core.spotify_auth import SpotifyAuth, SpotifyAuthError
+from sonora.services.spotify import SpotifyService, SpotifyAPIError
 from sonora.ui.player import build_player
 
 
-DEMO_TRACKS = [
-    {
-        "artist": "Portishead",
-        "title": "Undenied",
-        "album": "Portishead / 1997",
-    },
-    {
-        "artist": "Radiohead",
-        "title": "House of Cards",
-        "album": "In Rainbows / 2007",
-    },
-    {
-        "artist": "Massive Attack",
-        "title": "Teardrop",
-        "album": "Mezzanine / 1998",
-    },
-]
+def main(page: ft.Page) -> None:
+    auth = SpotifyAuth()
+    spotify = SpotifyService(auth)
 
+    state = {
+        "track": None,
+        "is_playing": False,
+        "progress_ms": 0,
+        "duration_ms": 1,
+        "status": "Connect your Spotify account to begin.",
+        "busy": False,
+    }
 
-def main(page: ft.Page):
     page.title = "Sonora"
-
     page.padding = 0
     page.spacing = 0
     page.bgcolor = ft.Colors.TRANSPARENT
-
     page.window.width = const.WINDOW_WIDTH
     page.window.height = const.WINDOW_HEIGHT
     page.window.resizable = const.RESIZABLE
@@ -38,59 +36,118 @@ def main(page: ft.Page):
     page.window.bgcolor = ft.Colors.TRANSPARENT
     page.window.always_on_top = const.ALWAYS_ON_TOP
 
-    state = {
-        "track_index": 0,
-        "is_playing": True,
-        "progress": 38.0,
-    }
-
-    def render():
-        track = DEMO_TRACKS[state["track_index"]]
-
+    def render() -> None:
         page.controls.clear()
-
         page.add(
             build_player(
-                track=track,
+                track=state["track"],
                 is_playing=state["is_playing"],
-                progress=state["progress"],
-                on_play_toggle=toggle_playback,
+                progress_ms=state["progress_ms"],
+                duration_ms=state["duration_ms"],
+                connected=auth.connected,
+                status_message=state["status"],
+                on_connect=connect_spotify,
+                on_refresh=refresh_playback,
+                on_play_pause=toggle_playback,
                 on_previous=previous_track,
                 on_next=next_track,
                 on_seek=seek,
+                on_minimize=minimize_window,
+                on_close=close_window,
             )
         )
-
         page.update()
 
-    def toggle_playback(e):
-        state["is_playing"] = not state["is_playing"]
+    def minimize_window(_event) -> None:
+        page.window.minimized = True
+        page.update()
+
+    def close_window(_event) -> None:
+        page.window.close()
+
+    async def connect_spotify(_event) -> None:
+        if state["busy"]:
+            return
+        state["busy"] = True
+        state["status"] = "Waiting for Spotify authorization..."
         render()
+        try:
+            await asyncio.to_thread(auth.connect)
+            state["status"] = "Spotify connected."
+            await load_playback()
+        except Exception as exc:
+            state["status"] = str(exc)[:110]
+        finally:
+            state["busy"] = False
+            render()
 
-    def next_track(e):
-        state["track_index"] = (
-            state["track_index"] + 1
-        ) % len(DEMO_TRACKS)
+    async def load_playback() -> None:
+        playback = await asyncio.to_thread(spotify.current_playback)
+        if not playback or not playback.get("item"):
+            state.update(
+                track=None,
+                is_playing=False,
+                progress_ms=0,
+                duration_ms=1,
+                status="Spotify connected. Start playback on a Spotify device.",
+            )
+            return
 
-        state["progress"] = 0
-        render()
+        item = playback["item"]
+        state.update(
+            track=item,
+            is_playing=bool(playback.get("is_playing")),
+            progress_ms=int(playback.get("progress_ms") or 0),
+            duration_ms=int(item.get("duration_ms") or 1),
+            status=f"DEVICE: {playback.get('device', {}).get('name', 'Spotify')}",
+        )
 
-    def previous_track(e):
-        state["track_index"] = (
-            state["track_index"] - 1
-        ) % len(DEMO_TRACKS)
+    async def refresh_playback(_event=None) -> None:
+        if not auth.connected or state["busy"]:
+            return
+        state["busy"] = True
+        try:
+            await load_playback()
+        except (SpotifyAuthError, SpotifyAPIError, Exception) as exc:
+            state["status"] = str(exc)[:110]
+        finally:
+            state["busy"] = False
+            render()
 
-        state["progress"] = 0
-        render()
+    async def run_command(command) -> None:
+        if not auth.connected or state["busy"]:
+            return
+        state["busy"] = True
+        try:
+            await asyncio.to_thread(command)
+            await load_playback()
+        except Exception as exc:
+            state["status"] = str(exc)[:110]
+        finally:
+            state["busy"] = False
+            render()
 
-    def seek(e):
-        state["progress"] = float(e.control.value)
+    async def toggle_playback(_event) -> None:
+        await run_command(
+            lambda: spotify.play_pause(state["is_playing"])
+        )
+
+    async def next_track(_event) -> None:
+        await run_command(spotify.next_track)
+
+    async def previous_track(_event) -> None:
+        await run_command(spotify.previous_track)
+
+    async def seek(event) -> None:
+        await run_command(
+            lambda: spotify.seek(int(event.control.value))
+        )
 
     render()
 
+    if auth.connected:
+        page.run_task(refresh_playback)
+
 
 if __name__ == "__main__":
-    ft.run(
-        main,
-        view=ft.AppView.FLET_APP,
-    )
+    ft.run(main, view=ft.AppView.FLET_APP)
