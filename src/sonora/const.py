@@ -1,43 +1,32 @@
-
-# SONORA — Global configuration
+"""Central configuration for Sonora's desktop widget."""
 
 # Window dimensions
 WINDOW_WIDTH = 620
 WINDOW_HEIGHT = 280
+HEADER_HEIGHT = 30
 
 # Main layout dimensions
-HEADER_HEIGHT = 26
-PLAYER_HEIGHT = 250
-
+PLAYER_HEIGHT = WINDOW_HEIGHT - HEADER_HEIGHT
 SIDEBAR_WIDTH = 48
 MAIN_PANEL_WIDTH = 372
-ARTWORK_PANEL_WIDTH = 200
-
-# Artwork
+ARTWORK_PANEL_WIDTH = WINDOW_WIDTH - SIDEBAR_WIDTH - MAIN_PANEL_WIDTH
 ARTWORK_SIZE = 180
 
-# Spacing
-OUTER_PADDING = 10
+# Spacing and typography
 PANEL_PADDING = 14
-CONTROL_SPACING = 12
-
-# Typography
 TITLE_SIZE = 25
 ARTIST_SIZE = 12
 LABEL_SIZE = 9
 
-# Colours — Brutalist default
+# Brutalist default palette
 BACKGROUND = "#111111"
 SURFACE = "#F2F0E8"
 SURFACE_DARK = "#202020"
-
 TEXT = "#111111"
 TEXT_LIGHT = "#F2F0E8"
 MUTED = "#77766F"
-
 ACCENT = "#D9FF35"
 DANGER = "#FF553D"
-
 BORDER = "#111111"
 BORDER_WIDTH = 2
 
@@ -46,5 +35,10 @@ ALWAYS_ON_TOP = True
 RESIZABLE = False
 FRAMELESS = True
 
-# Assets
-DEFAULT_ARTWORK = "assets/artwork/cover.jpg"
+# Spotify
+SPOTIFY_REDIRECT_URI = "http://127.0.0.1:8888/callback"
+SPOTIFY_SCOPES = (
+    "user-read-currently-playing "
+    "user-read-playback-state "
+    "user-modify-playback-state"
+)
