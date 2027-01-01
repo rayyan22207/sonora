@@ -2,7 +2,7 @@
 
 # Window dimensions
 WINDOW_WIDTH = 620
-WINDOW_HEIGHT = 280
+WINDOW_HEIGHT = 320
 HEADER_HEIGHT = 30
 
 # Main layout dimensions
